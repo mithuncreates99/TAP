@@ -2,28 +2,166 @@
 @tailwind components;
 @tailwind utilities;
 
-@keyframes flashPulse {
-  0% { opacity: 0.92; }
-  100% { opacity: 0; }
-}
-
-.animate-shutter-flash {
-  animation: flashPulse 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-
+/* Colour tokens, as RGB triplets so Tailwind can apply opacity. */
 :root {
   color-scheme: light;
-  accent-color: #3E52B8;
+  --paper: 245 242 234;
+  --surface: 255 253 248;
+  --sunk: 236 232 221;
+  --ink: 20 24 21;
+  --body: 52 60 55;
+  --muted: 92 101 95;
+  --line: 218 213 199;
+  --accent: 11 93 75;
+  --accent-ink: 255 255 255;
+  --accent-soft: 221 234 227;
+  --gold: 143 90 18;
+  --band: 16 32 27;
+  --band-ink: 241 238 230;
+  --band-muted: 168 180 173;
+  --band-line: 44 62 55;
+  --band-accent: 127 216 186;
+  --band-gold: 227 180 102;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: 13 19 17;
+    --surface: 21 29 26;
+    --sunk: 27 37 33;
+    --ink: 241 238 230;
+    --body: 207 205 196;
+    --muted: 150 160 154;
+    --line: 42 53 48;
+    --accent: 111 211 180;
+    --accent-ink: 9 20 17;
+    --accent-soft: 23 48 42;
+    --gold: 227 180 102;
+    --band: 21 29 26;
+    --band-ink: 241 238 230;
+    --band-muted: 150 160 154;
+    --band-line: 42 53 48;
+    --band-accent: 111 211 180;
+    --band-gold: 227 180 102;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: 13 19 17;
+  --surface: 21 29 26;
+  --sunk: 27 37 33;
+  --ink: 241 238 230;
+  --body: 207 205 196;
+  --muted: 150 160 154;
+  --line: 42 53 48;
+  --accent: 111 211 180;
+  --accent-ink: 9 20 17;
+  --accent-soft: 23 48 42;
+  --gold: 227 180 102;
+  --band: 21 29 26;
+  --band-ink: 241 238 230;
+  --band-muted: 150 160 154;
+  --band-line: 42 53 48;
+  --band-accent: 111 211 180;
+  --band-gold: 227 180 102;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: rgb(var(--paper));
+  color: rgb(var(--body));
+  font-family: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background: #F9D8D0;
-  color: #202641;
+  background: rgb(var(--accent) / 0.22);
+  color: rgb(var(--ink));
 }
 
 a:focus-visible,
 button:focus-visible {
-  outline: 3px solid #E97862;
+  outline: 2px solid rgb(var(--accent));
   outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.font-display {
+  font-optical-sizing: auto;
+}
+
+/* Graph-paper texture behind the hero, fading out towards the text. */
+.hero-grid {
+  background-image:
+    linear-gradient(rgb(var(--line) / 0.6) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--line) / 0.6) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 80% at 78% 8%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse 75% 80% at 78% 8%, #000 0%, transparent 72%);
+}
+
+/* Staged entrance for the hero. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Scroll-in for sections further down. */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .rise {
+    animation: none;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media print {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  header,
+  .no-print {
+    display: none !important;
+  }
 }

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Link-preview card</title>
+    <!-- Source for the 1200x630 image shown when the portfolio link is shared.
+         scripts/make-og.mjs renders this page to dist/og.png. -->
+    <style>
+      @font-face {
+        font-family: Fraunces;
+        font-weight: 100 900;
+        src: url('../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2');
+      }
+      @font-face {
+        font-family: Fraunces;
+        font-style: italic;
+        font-weight: 100 900;
+        src: url('../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-italic.woff2');
+      }
+      @font-face {
+        font-family: Geist;
+        font-weight: 100 900;
+        src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2');
+      }
+      @font-face {
+        font-family: 'Geist Mono';
+        font-weight: 100 900;
+        src: url('../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2');
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #f5f2ea;
+        color: #141815;
+        font-family: Geist, sans-serif;
+      }
+      .grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(218, 213, 199, 0.7) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(218, 213, 199, 0.7) 1px, transparent 1px);
+        background-size: 56px 56px;
+        -webkit-mask-image: radial-gradient(ellipse 70% 90% at 85% 10%, #000 0%, transparent 72%);
+        mask-image: radial-gradient(ellipse 70% 90% at 85% 10%, #000 0%, transparent 72%);
+      }
+      .wrap {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 64px 72px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .mark {
+        display: grid;
+        width: 56px;
+        height: 56px;
+        place-items: center;
+        border-radius: 15px;
+        background: #0b5d4b;
+        color: #fffdf8;
+        font-family: Fraunces, serif;
+        font-size: 32px;
+        font-style: italic;
+      }
+      .name {
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .role {
+        margin-top: 2px;
+        color: #5c655f;
+        font-size: 19px;
+      }
+      h1 {
+        max-width: 1000px;
+        margin-top: 58px;
+        font-family: Fraunces, serif;
+        font-size: 92px;
+        font-weight: 400;
+        line-height: 1.02;
+        letter-spacing: -0.022em;
+      }
+      h1 em {
+        color: #0b5d4b;
+      }
+      .row {
+        margin-top: auto;
+        padding-top: 26px;
+        border-top: 1px solid #dad5c7;
+      }
+      .facts {
+        color: #5c655f;
+        font-family: 'Geist Mono', monospace;
+        font-size: 17px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .facts b {
+        color: #141815;
+        font-weight: 500;
+      }
+      .tools {
+        margin-top: 10px;
+        color: #343c37;
+        font-size: 20px;
+      }
+      .corner {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        border: 0 solid #0b5d4b;
+      }
+      .tl {
+        top: 28px;
+        left: 28px;
+        border-top-width: 3px;
+        border-left-width: 3px;
+      }
+      .tr {
+        top: 28px;
+        right: 28px;
+        border-top-width: 3px;
+        border-right-width: 3px;
+      }
+      .bl {
+        bottom: 28px;
+        left: 28px;
+        border-bottom-width: 3px;
+        border-left-width: 3px;
+      }
+      .br {
+        right: 28px;
+        bottom: 28px;
+        border-right-width: 3px;
+        border-bottom-width: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    <div class="wrap">
+      <div class="top">
+        <div class="mark">T</div>
+        <div>
+          <div class="name">Thelma Agnes Peter</div>
+          <div class="role">Business &amp; Research Analyst · Chennai, India</div>
+        </div>
+      </div>
+      <h1>I turn messy operations into <em>clear decisions.</em></h1>
+      <div class="row">
+        <div class="facts"><b>3 years</b> · KLA · Stellantis · Bible Tours</div>
+        <div class="tools">Excel · SQL · Python · Power BI · Tableau · ServiceNow</div>
+      </div>
+    </div>
+  </body>
+</html>

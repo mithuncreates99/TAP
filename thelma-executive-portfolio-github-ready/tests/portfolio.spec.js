@@ -1,70 +1,91 @@
 import { test, expect } from '@playwright/test';
 
-test('the homepage presents a business and operations professional profile', async ({ page }) => {
+const SECTIONS = [
+  ['Experience', '#experience'],
+  ['Capabilities', '#capabilities'],
+  ['Education', '#education'],
+  ['Beyond work', '#beyond'],
+  ['Contact', '#contact'],
+];
+
+test('the first screen tells a recruiter who Thelma is and how to reach her', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
-  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  await expect(page).toHaveTitle(/Thelma Agnes Peter/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('complex work');
-  await expect(page.getByText('Business and Research Analyst', { exact: false }).first()).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Download CV' }).first()).toBeVisible();
 
-  const positions = await page.evaluate(() => ({
-    headerBottom: document.querySelector('header').getBoundingClientRect().bottom,
-    headingTop: document.querySelector('h1').getBoundingClientRect().top,
-    scrollWidth: document.documentElement.scrollWidth,
-    viewport: window.innerWidth,
-  }));
-  expect(positions.headingTop).toBeGreaterThanOrEqual(positions.headerBottom);
-  expect(positions.scrollWidth).toBeLessThanOrEqual(positions.viewport);
+  await expect(page).toHaveTitle(/Thelma Agnes Peter \| Business & Research Analyst/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('clear decisions');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible();
+
+  // Everything a recruiter needs is above the fold on a laptop screen.
+  for (const locator of [
+    page.getByTestId('hero-cv'),
+    page.getByRole('link', { name: 'Email Thelma' }),
+    page.getByRole('complementary', { name: 'Profile at a glance' }),
+  ]) {
+    await expect(locator).toBeVisible();
+    const box = await locator.boundingBox();
+    expect(box.y + box.height).toBeLessThanOrEqual(900);
+  }
+
+  const glance = page.getByRole('complementary', { name: 'Profile at a glance' });
+  await expect(glance).toContainText('3 years');
+  await expect(glance).toContainText('Excel, SQL, Python, Power BI, Tableau, ServiceNow');
+
+  await expect(page.getByRole('link', { name: 'Email Thelma' })).toHaveAttribute(
+    'href',
+    'mailto:thelmaagnespeter@gmail.com',
+  );
+  await expect(page.getByRole('link', { name: 'LinkedIn' }).first()).toHaveAttribute(
+    'href',
+    'https://linkedin.com/in/thelma-agnes',
+  );
+
   expect(pageErrors).toEqual([]);
 });
 
-test('professional experience is public-safe and retains the three employers', async ({ page }) => {
+test('experience is listed most recent first, with the results from the CV', async ({ page }) => {
   await page.goto('/');
-  const experience = page.locator('#experience');
-  await expect(experience.getByRole('heading', { name: 'KLA' })).toBeVisible();
-  await expect(experience.getByRole('heading', { name: 'Stellantis' })).toBeVisible();
-  await expect(experience.getByRole('heading', { name: 'Bible Tours' })).toBeVisible();
-  await expect(experience.getByText('Oct 2024 – Mar 2025')).toBeVisible();
-  await expect(experience.getByText('Jun 2023 – Jun 2024')).toBeVisible();
-  await expect(experience.getByText('Mar 2025 – Present')).toBeVisible();
 
-  const publicCopy = await page.locator('body').innerText();
-  for (const term of [
-    'Site24x7',
-    'OpManager',
-    'Applications Manager',
-    'ServiceNow / Resolve',
-    'Reduced infrastructure downtime by 15%',
-    'Employee Performance & HR Analytics Suite',
-    'Synthetic Operations Analytics Dashboard',
-    'CRM Lead Routing',
-  ]) {
-    expect(publicCopy).not.toContain(term);
-  }
-  await expect(experience.getByText('confidential project details are not reproduced')).toBeVisible();
+  const entries = page.getByTestId('experience-entry');
+  await expect(entries).toHaveCount(3);
+  await expect(entries.nth(0).getByRole('heading', { level: 3 })).toHaveText('Bible Tours');
+  await expect(entries.nth(1).getByRole('heading', { level: 3 })).toHaveText('KLA');
+  await expect(entries.nth(2).getByRole('heading', { level: 3 })).toHaveText('Stellantis');
+
+  await expect(entries.nth(0)).toContainText('Mar 2025 – Present');
+  await expect(entries.nth(0)).toContainText('15+ vendor, hotel and transport partners');
+  await expect(entries.nth(1)).toContainText('ServiceNow and Resolve automation workflows');
+  await expect(entries.nth(2)).toContainText('15% across 500+ IT assets');
+  await expect(entries.nth(2)).toContainText('improving team efficiency by 30%');
+  await expect(entries.nth(2)).toContainText('Market Research Analyst');
 });
 
-test('professional strengths, education, certifications and recognition are visible', async ({ page }) => {
+test('capabilities, education and beyond-work sections carry the CV detail', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#strengths').getByRole('heading', { name: 'Professional strengths' })).toBeVisible();
-  await expect(page.locator('#strengths').getByText('Business Analysis')).toBeVisible();
-  await expect(page.locator('#strengths').getByText('Operations & Coordination')).toBeVisible();
-  await expect(page.locator('#strengths').getByText('Research & Reporting')).toBeVisible();
+
+  const capabilities = page.locator('#capabilities');
+  await expect(capabilities.getByRole('heading', { name: 'Requirements & process analysis' })).toBeVisible();
+  await expect(capabilities.getByRole('heading', { name: 'Data analysis & reporting' })).toBeVisible();
+  await expect(capabilities.getByRole('heading', { name: 'Operations & stakeholder management' })).toBeVisible();
+  for (const tool of ['Advanced Excel', 'SQL', 'Python', 'Power BI', 'Tableau', 'ServiceNow']) {
+    await expect(capabilities.getByText(tool, { exact: true }).first()).toBeVisible();
+  }
 
   const education = page.locator('#education');
-  await expect(education.getByText('B.Tech — Computer Science & Business Systems')).toBeVisible();
-  await expect(education.getByText('8.91 / 10')).toBeVisible();
+  await expect(education.getByText('B.Tech in Computer Science & Business Systems')).toBeVisible();
+  await expect(education.getByText('8.91', { exact: true })).toBeVisible();
   await expect(education.getByText('AI-Powered Business Analyst Professional')).toBeVisible();
 
-  const recognition = page.locator('#recognition');
-  await expect(recognition.getByText('9+ awards')).toBeVisible();
-  await expect(recognition.getByText('Best International Press Photojournalist at SSN University MUN (2023)')).toBeVisible();
-  await expect(recognition.getByText('Vice President — Camogenics & Department of CSE')).toBeVisible();
+  const beyond = page.locator('#beyond');
+  await expect(beyond.getByText('Best International Press Photojournalist')).toBeVisible();
+  await expect(beyond.getByText('SSN University MUN')).toBeVisible();
+  await expect(beyond.getByText('Vice President, Camogenics')).toBeVisible();
+
+  await expect(page.locator('#contact').getByRole('link', { name: 'thelmaagnespeter@gmail.com' })).toBeVisible();
 });
 
 test('CV is available as a downloadable PDF', async ({ page, request }) => {
@@ -74,34 +95,102 @@ test('CV is available as a downloadable PDF', async ({ page, request }) => {
   expect(cvResponse.headers()['content-type']).toContain('application/pdf');
 
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('link', { name: 'Download CV' }).first().click();
+  await page.getByTestId('hero-cv').click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('Thelma_Agnes_Peter_CV_ATS.pdf');
 });
 
-test('mobile navigation scrolls to the main profile sections', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('the page ships a share preview, favicon and structured data', async ({ page, request }) => {
   await page.goto('/');
-  const mobileNav = page.getByRole('navigation', { name: 'Mobile and tablet navigation' });
 
-  for (const [label, selector] of [
-    ['Experience', '#experience'],
-    ['Strengths', '#strengths'],
-    ['Education', '#education'],
-    ['Recognition', '#recognition'],
-  ]) {
-    await mobileNav.getByRole('link', { name: label, exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(selector.slice(1)));
-    const offset = await page.evaluate((targetSelector) => ({
-      headerBottom: document.querySelector('header').getBoundingClientRect().bottom,
-      targetTop: document.querySelector(targetSelector).getBoundingClientRect().top,
-    }), selector);
-    expect(offset.targetTop).toBeGreaterThanOrEqual(offset.headerBottom - 1);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Thelma Agnes Peter/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\.png$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /mithuncreates99\.github\.io\/TAP\/$/);
+
+  const ogImage = await request.get('/og.png');
+  expect(ogImage.status()).toBe(200);
+  expect(ogImage.headers()['content-type']).toContain('image/png');
+
+  const favicon = await request.get('/favicon.svg');
+  expect(favicon.status()).toBe(200);
+
+  const structured = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  expect(structured['@type']).toBe('Person');
+  expect(structured.name).toBe('Thelma Agnes Peter');
+});
+
+test('desktop navigation scrolls each section clear of the sticky header', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+
+  for (const [label, selector] of SECTIONS) {
+    await nav.getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${selector}$`));
+    const offset = await page.evaluate((target) => {
+      const section = document.querySelector(target);
+      const heading = section.querySelector('h2');
+      return {
+        headerBottom: document.querySelector('header').getBoundingClientRect().bottom,
+        headingTop: heading.getBoundingClientRect().top,
+        viewport: window.innerHeight,
+      };
+    }, selector);
+    expect(offset.headingTop, `${label} heading hidden under header`).toBeGreaterThanOrEqual(offset.headerBottom);
+    expect(offset.headingTop, `${label} heading not scrolled into view`).toBeLessThan(offset.viewport);
   }
 });
 
+test('the phone menu opens, navigates and closes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  // The sticky header stays compact on a phone.
+  const headerHeight = await page.evaluate(() => document.querySelector('header').getBoundingClientRect().height);
+  expect(headerHeight).toBeLessThanOrEqual(72);
+  await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeHidden();
+  await expect(page.getByTestId('header-cv')).toBeVisible();
+
+  for (const [label, selector] of SECTIONS) {
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    const menu = page.getByRole('navigation', { name: 'Mobile navigation' });
+    await expect(menu).toBeVisible();
+    await menu.getByRole('link', { name: label, exact: true }).click();
+    await expect(menu).toBeHidden();
+    await expect(page).toHaveURL(new RegExp(`${selector}$`));
+    const offset = await page.evaluate((target) => ({
+      headerBottom: document.querySelector('header').getBoundingClientRect().bottom,
+      headingTop: document.querySelector(target).querySelector('h2').getBoundingClientRect().top,
+    }), selector);
+    expect(offset.headingTop, `${label} heading hidden under header`).toBeGreaterThanOrEqual(offset.headerBottom);
+  }
+
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden();
+});
+
+test('the theme toggle switches between light and dark and remembers the choice', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(await background()).toBe('rgb(245, 242, 234)');
+
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  expect(await background()).toBe('rgb(13, 19, 17)');
+
+  await page.reload();
+  expect(await background()).toBe('rgb(13, 19, 17)');
+  await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible();
+});
+
 test('common phone, tablet and desktop widths have no horizontal overflow', async ({ page }) => {
-  const widths = [320, 360, 375, 390, 414, 430, 640, 768, 820, 1024, 1280, 1440];
+  const widths = [320, 360, 375, 390, 414, 430, 640, 768, 820, 1024, 1280, 1440, 1920];
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
 
   for (const width of widths) {
@@ -109,23 +198,28 @@ test('common phone, tablet and desktop widths have no horizontal overflow', asyn
     const layout = await page.evaluate(() => {
       const header = document.querySelector('header').getBoundingClientRect();
       const hero = document.querySelector('h1').getBoundingClientRect();
-      const mobileNav = document.querySelector('nav[aria-label="Mobile and tablet navigation"]');
       const desktopNav = document.querySelector('nav[aria-label="Primary navigation"]');
+      const overflowing = [...document.querySelectorAll('main *, header *, footer *')]
+        .filter((element) => {
+          const box = element.getBoundingClientRect();
+          return box.width > 0 && (box.right > window.innerWidth + 1 || box.left < -1);
+        })
+        .map((element) => `${element.tagName.toLowerCase()}.${String(element.className).slice(0, 60)}`)
+        .slice(0, 5);
       return {
         width: document.documentElement.scrollWidth,
-        viewport: window.innerWidth,
         headerRight: header.right,
         heroLeft: hero.left,
         heroRight: hero.right,
-        mobileNavVisible: mobileNav ? getComputedStyle(mobileNav).display !== 'none' : false,
-        desktopNavVisible: desktopNav ? getComputedStyle(desktopNav).display !== 'none' : false,
+        desktopNavVisible: getComputedStyle(desktopNav).display !== 'none',
+        overflowing,
       };
     });
     expect(layout.width, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(width);
+    expect(layout.overflowing, `elements outside the viewport at ${width}px`).toEqual([]);
     expect(layout.headerRight).toBeLessThanOrEqual(width);
     expect(layout.heroLeft).toBeGreaterThanOrEqual(0);
     expect(layout.heroRight).toBeLessThanOrEqual(width);
-    if (width < 768) expect(layout.mobileNavVisible).toBe(true);
-    if (width >= 768) expect(layout.desktopNavVisible).toBe(true);
+    expect(layout.desktopNavVisible).toBe(width >= 1024);
   }
 });
